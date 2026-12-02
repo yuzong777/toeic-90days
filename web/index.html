@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新制多益 90 天全方位備考系統｜單字 × 文法 × 聽力</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 側邊導覽列 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">TOEIC 860+</div>
+        <div class="brand-text">
+          <h1>多益 90 天備考</h1>
+          <p>單字 × 文法 × 多國聽力</p>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-btn active" data-tab="dashboard">
+          <span class="nav-icon">📅</span>
+          <span>90 天學習總覽</span>
+        </button>
+        <button class="nav-btn" data-tab="vocab">
+          <span class="nav-icon">🃏</span>
+          <span>單字與慣用語館</span>
+          <span class="nav-pill" id="nav-vocab-count">0</span>
+        </button>
+        <button class="nav-btn" data-tab="grammar">
+          <span class="nav-icon">⚡</span>
+          <span>文法秒殺教室</span>
+          <span class="nav-pill" id="nav-grammar-count">0/36</span>
+        </button>
+        <button class="nav-btn" data-tab="listening">
+          <span class="nav-icon">🎧</span>
+          <span>多國口音聽力室</span>
+          <span class="nav-pill" id="nav-listening-count">0/24</span>
+        </button>
+        <button class="nav-btn" data-tab="weakness">
+          <span class="nav-icon">📓</span>
+          <span>錯題本 ＆ 週考</span>
+          <span class="nav-pill warn" id="nav-weak-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sync-indicator" id="sync-status">
+          <span class="dot online"></span>
+          <span>進度已與 AI 家教同步</span>
+        </div>
+        <div class="tutor-hint">
+          🌙 每晚 <strong>20:30</strong> 自動啟動 AI 家教複習抽考
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主內容區 -->
+    <main class="main-area">
+      <!-- 頂部全域語音與搜尋控制列 -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="current-day-tag" id="header-day-badge">Day 01</span>
+          <span class="current-phase-text" id="header-phase-text">第一階段：職場基礎打底期</span>
+        </div>
+
+        <div class="voice-controls">
+          <label class="control-group" title="切換新制多益多國口音">
+            <span>🎙️ 發音口音：</span>
+            <select id="accent-select">
+              <option value="en-US">🇺🇸 美式 (US)</option>
+              <option value="en-GB">🇬🇧 英式 (UK)</option>
+              <option value="en-AU">🇦🇺 澳洲 (AU)</option>
+            </select>
+          </label>
+          <label class="control-group" title="調整聽力與例句朗讀倍速">
+            <span>⏩ 語速：</span>
+            <select id="rate-select">
+              <option value="0.85">0.85x 慢速聽連音</option>
+              <option value="1.0" selected>1.0x 考場原速</option>
+              <option value="1.15">1.15x 高分倍速</option>
+            </select>
+          </label>
+          <button class="btn btn-sm btn-outline" id="test-voice-btn" title="試聽目前口音與語速">🔊 試聽</button>
+        </div>
+      </header>
+
+      <!-- ================= TAB 1: 90天學習總覽 ================= -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="hero-card" id="today-mission-card">
+          <!-- JS 動態渲染今日任務 -->
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">🔥 連續打卡天數</div>
+            <div class="stat-value" id="stat-streak">0 天</div>
+            <div class="stat-sub" id="stat-completed-days">已完成 0 / 90 天課表</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">📚 熟記核心單字／片語</div>
+            <div class="stat-value" id="stat-vocab-mastered">0</div>
+            <div class="stat-sub">目標總量 1,320 個高頻詞條</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">⚡ 文法與聽力進度</div>
+            <div class="stat-value" id="stat-gl-progress">0%</div>
+            <div class="stat-sub" id="stat-gl-detail">文法 0/36 ｜ 聽力 0/24</div>
+          </div>
+          <div class="stat-card clickable" id="stat-weak-card">
+            <div class="stat-label">🎯 待消滅三科弱點</div>
+            <div class="stat-value highlight-warn" id="stat-weak-total">0</div>
+            <div class="stat-sub" id="stat-weak-detail">點擊前往錯題本集中突破 →</div>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2>📅 90 天三階段黃金課表</h2>
+          <div class="filter-pills" id="phase-filters">
+            <button class="pill active" data-phase="all">全部 (90天)</button>
+            <button class="pill" data-phase="1">第一階段：基礎打底 (W1-W4)</button>
+            <button class="pill" data-phase="2">第二階段：商務進階 (W5-W8)</button>
+            <button class="pill" data-phase="3">第三階段：金色突破 (W9-W12)</button>
+            <button class="pill" data-phase="4">考前衝刺：必考慣用語 (D85-90)</button>
+          </div>
+        </div>
+
+        <div class="days-grid" id="days-grid">
+          <!-- JS 動態渲染 Day 01 ~ Day 90 卡片 -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: 單字與慣用語館 ================= -->
+      <section class="tab-panel" id="tab-vocab">
+        <div class="toolbar-card">
+          <div class="toolbar-left">
+            <label>選擇單字單元：</label>
+            <select id="vocab-unit-select" class="select-lg"></select>
+          </div>
+          <div class="toolbar-right">
+            <input type="search" id="vocab-search-input" class="input-search" placeholder="🔍 全庫搜尋英文單字或中文意思..." />
+            <div class="segmented" id="vocab-mode-switch">
+              <button class="seg-btn active" data-vmode="flashcard">🃏 翻轉字卡</button>
+              <button class="seg-btn" data-vmode="list">📋 遮罩清單</button>
+              <button class="seg-btn" data-vmode="quiz">✍️ 例句挖空測驗</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vocab-view-container">
+          <!-- JS 渲染字卡 / 清單 / 隨堂測驗 -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: 文法秒殺教室 ================= -->
+      <section class="tab-panel" id="tab-grammar">
+        <div class="toolbar-card">
+          <div class="toolbar-left">
+            <label>選擇文法與閱讀單元 (共 36 單元)：</label>
+            <select id="grammar-unit-select" class="select-lg"></select>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-primary" id="btn-start-timer">⏱️ 開啟每題 20 秒實戰倒數</button>
+            <button class="btn btn-success" id="btn-toggle-grammar-done">✓ 標記本單元已掌握</button>
+          </div>
+        </div>
+
+        <div id="grammar-view-container">
+          <!-- JS 渲染秒殺口訣、核心公式、陷阱警告與計時刷題 -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: 多國口音聽力室 ================= -->
+      <section class="tab-panel" id="tab-listening">
+        <div class="toolbar-card">
+          <div class="toolbar-left">
+            <label>選擇聽力實驗室 (共 24 組)：</label>
+            <select id="listening-unit-select" class="select-lg"></select>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-outline" id="btn-use-lab-accent">🎯 套用本單元推薦口音</button>
+            <button class="btn btn-success" id="btn-toggle-listening-done">✓ 標記本組聽力已完成</button>
+          </div>
+        </div>
+
+        <div id="listening-view-container">
+          <!-- JS 渲染盲聽克漏字、Part 2 純語音盲聽應答、Part 3/4 短篇理解 -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: 三科錯題本 & 綜合週考 ================= -->
+      <section class="tab-panel" id="tab-weakness">
+        <div class="toolbar-card">
+          <div class="segmented" id="weak-subtabs">
+            <button class="seg-btn active" data-wtab="words">🔥 待複習單字卡 (<span id="wtab-words-cnt">0</span>)</button>
+            <button class="seg-btn" data-wtab="grammar">📐 文法錯題重練 (<span id="wtab-grammar-cnt">0</span>)</button>
+            <button class="seg-btn" data-wtab="listening">🎧 聽力盲聽錯題 (<span id="wtab-listening-cnt">0</span>)</button>
+            <button class="seg-btn" data-wtab="mock">🏆 三合一綜合週考</button>
+          </div>
+        </div>
+
+        <div id="weakness-view-container">
+          <!-- JS 渲染錯題本與週考系統 -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

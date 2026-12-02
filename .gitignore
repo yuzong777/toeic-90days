@@ -1,0 +1,7 @@
+# 排除原始 22MB 大型詞庫與暫存檔，保持雲端儲存庫輕巧快速
+raw/
+__pycache__/
+*.pyc
+*.tmp
+*.mp3
+.DS_Store

@@ -1,0 +1,26 @@
+{
+  "current_day": 1,
+  "streak_days": 1,
+  "last_study_date": "2026-11-30",
+  "completed_days": [],
+  "word_status": {
+    "v01_w07": "learning",
+    "v01_w09": "learning"
+  },
+  "grammar_completed": [
+    "g01"
+  ],
+  "grammar_wrong_questions": [],
+  "listening_completed": [],
+  "listening_wrong_questions": [
+    "l04_p2"
+  ],
+  "quiz_history": [
+    {
+      "date": "2026-11-30",
+      "scope": "day_01_tutor",
+      "score": 2,
+      "total": 5
+    }
+  ]
+}
