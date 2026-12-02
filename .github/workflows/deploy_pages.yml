@@ -1,0 +1,46 @@
+name: Deploy 24/7 TOEIC Web App to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack initial bundle if present
+        run: |
+          if [ -f toeic_bundle.tar.gz ]; then
+            tar -xzf toeic_bundle.tar.gz
+            rm -f toeic_bundle.tar.gz
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "feat: unpack 90-day TOEIC curriculum and web app"
+            git push
+          fi
+      - name: Assemble static site bundle
+        run: |
+          mkdir -p _site/data
+          cp -r web/* _site/
+          cp data/curriculum_90days.json data/vocab_units.json data/grammar_units.json data/listening_units.json _site/data/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - id: deployment
+        uses: actions/deploy-pages@v4
