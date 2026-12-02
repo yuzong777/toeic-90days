@@ -1,0 +1,43 @@
+name: Daily TOEIC Discord Push
+
+on:
+  schedule:
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Day (1-90)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  push-to-discord:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install edge-tts
+        run: pip install edge-tts
+      - name: Send Daily Lesson + MP3 Audio to Discord
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+          INPUT_DAY: ${{ github.event.inputs.day }}
+        run: |
+          if [ -n "$INPUT_DAY" ]; then
+            python scripts/discord_daily_push.py --day "$INPUT_DAY" --no-advance
+          else
+            python scripts/discord_daily_push.py
+          fi
+      - name: Commit updated Discord day counter
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/discord_state.json
+          git diff --staged --quiet || git commit -m "chore: advance Discord TOEIC day counter"
+          git push
