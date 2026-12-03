@@ -2,7 +2,10 @@ name: Daily TOEIC Discord Push
 
 on:
   schedule:
-    - cron: "30 12 * * *"
+    - cron: "17 12 * * *"
+    - cron: "43 12 * * *"
+    - cron: "23 13 * * *"
+    - cron: "07 14 * * *"
   workflow_dispatch:
     inputs:
       day:
@@ -18,12 +21,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check if already sent today
+        id: check
+        run: |
+          TODAY=$(TZ=Asia/Taipei date +%Y-%m-%d)
+          LAST=$(python3 -c "import json; print(json.load(open('data/discord_state.json')).get('last_sent_date',''))")
+          echo "Today(TPE)=$TODAY, LastSent=$LAST, Event=${{ github.event_name }}"
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$TODAY" = "$LAST" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.skip != 'true'
         with:
           python-version: "3.12"
+
       - name: Install edge-tts
+        if: steps.check.outputs.skip != 'true'
         run: pip install edge-tts
+
       - name: Send Daily Lesson + MP3 Audio to Discord
+        if: steps.check.outputs.skip != 'true'
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           PAGES_BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
@@ -34,7 +55,9 @@ jobs:
           else
             python scripts/discord_daily_push.py
           fi
+
       - name: Commit updated Discord day counter
+        if: steps.check.outputs.skip != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
